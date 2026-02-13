@@ -1,0 +1,70 @@
+<idea-plugin>
+    <id>com.risk.analyzer.financial-risk-analyzer</id>
+    <name>Financial Risk Analyzer</name>
+    <vendor email="support@risk-analyzer.com" url="https://risk-analyzer.com">Risk Analyzer Team</vendor>
+
+    <description><![CDATA[
+    <h1>Financial Risk Analyzer</h1>
+    <p>IntelliJ IDEA 插件，用于分析 Java + Spring Boot 项目的资损风险，并生成核对 SQL 建议。</p>
+    <h2>核心功能</h2>
+    <ul>
+        <li>Git 变更分析 - 获取当前分支与基准分支的差异</li>
+        <li>代码解析 - 解析 Java 代码、MyBatis XML、SQL 语句</li>
+        <li>风险检测 - 基于规则引擎 + LLM 辅助识别资损风险</li>
+        <li>核对建议 - 生成上下游、内部、旁路、一致性、正确性核对建议</li>
+        <li>报告输出 - 独立面板展示 + Markdown/Excel 导出</li>
+    </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.java</depends>
+    <depends>Git4Idea</depends>
+
+    <resource-bundle>messages.FinancialRiskAnalyzerBundle</resource-bundle>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Tool Window -->
+        <toolWindow id="Financial Risk Analyzer"
+                    secondary="true"
+                    icon="AllIcons.General.Warning"
+                    anchor="bottom"
+                    factoryClass="com.risk.analyzer.ui.panel.RiskReportToolWindowFactory"/>
+
+        <!-- Application Services -->
+        <applicationService serviceImplementation="com.risk.analyzer.config.FinancialRiskSettings"/>
+        <applicationService serviceImplementation="com.risk.analyzer.service.AnalysisOrchestrator"/>
+        <applicationService serviceImplementation="com.risk.analyzer.llm.service.LlmServiceImpl"/>
+        <applicationService serviceImplementation="com.risk.analyzer.rules.engine.RuleEngineImpl"/>
+
+        <!-- Application Configurable -->
+        <applicationConfigurable parentId="tools"
+                                 instance="com.risk.analyzer.config.FinancialRiskConfigurable"
+                                 id="com.risk.analyzer.config.FinancialRiskConfigurable"
+                                 displayName="Financial Risk Analyzer"/>
+    </extensions>
+
+    <actions>
+        <!-- 主操作：分析资损风险 -->
+        <action id="FinancialRiskAnalyzer.Analyze"
+                class="com.risk.analyzer.action.AnalyzeRiskAction"
+                text="分析资损风险"
+                description="分析当前项目的资损风险"
+                icon="AllIcons.General.Warning">
+            <!-- 添加到 Tools 菜单 -->
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <!-- 添加到项目右键菜单 -->
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <!-- 添加到编辑器右键菜单 -->
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+
+        <!-- 快速分析当前文件 -->
+        <action id="FinancialRiskAnalyzer.AnalyzeCurrentFile"
+                class="com.risk.analyzer.action.AnalyzeCurrentFileAction"
+                text="分析当前文件资损风险"
+                description="快速分析当前编辑文件的资损风险"
+                icon="AllIcons.General.Warning">
+            <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="FinancialRiskAnalyzer.Analyze"/>
+        </action>
+    </actions>
+</idea-plugin>
